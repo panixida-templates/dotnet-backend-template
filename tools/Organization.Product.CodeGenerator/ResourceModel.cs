@@ -80,9 +80,9 @@ internal sealed record ResourceModel(
     }
 
     internal static ResourceModel CreateChild(
-        Assembly domainAssembly,
         CrudTarget parent,
         CrudTarget target,
+        (Type Aggregate, Type Entity) types,
         string parentRoute,
         ChildSettings settings,
         IReadOnlyList<string> artifacts)
@@ -93,18 +93,8 @@ internal sealed record ResourceModel(
                 $"'{parent.Aggregate}' and its child require lowercase route segments.");
         }
 
-        var aggregate = GetAggregate(domainAssembly, parent);
+        var (aggregate, entity) = types;
         var parentId = GetId(aggregate, AggregateRootType);
-        var collection = aggregate.GetProperty(settings.Collection, BindingFlags.Instance | BindingFlags.Public);
-        var entities = collection is { GetMethod.IsPublic: true }
-            ? GetEntityElements(collection.PropertyType)
-            : [];
-        if (entities is not [{ IsPublic: true, IsClass: true, IsAbstract: false, IsGenericType: false } entity])
-        {
-            throw new InvalidOperationException(
-                $"'{parent.Aggregate}.{settings.Collection}' must be a public collection of child entities.");
-        }
-
         var id = GetId(entity, EntityType);
         var nullability = new NullabilityInfoContext();
         var fields = GetFields(entity, nullability);
@@ -149,7 +139,7 @@ internal sealed record ResourceModel(
             child);
     }
 
-    private static Type GetAggregate(Assembly domainAssembly, CrudTarget target)
+    internal static Type GetAggregate(Assembly domainAssembly, CrudTarget target)
     {
         var aggregate = domainAssembly.GetType(target.Aggregate);
         if (aggregate is not { IsPublic: true, IsClass: true, IsAbstract: false, IsGenericType: false })
@@ -159,6 +149,21 @@ internal sealed record ResourceModel(
         }
 
         return aggregate;
+    }
+
+    internal static Type GetChildEntity(Type aggregate, string collectionName)
+    {
+        var collection = aggregate.GetProperty(collectionName, BindingFlags.Instance | BindingFlags.Public);
+        var entities = collection is { GetMethod.IsPublic: true }
+            ? GetEntityElements(collection.PropertyType)
+            : [];
+        if (entities is not [{ IsPublic: true, IsClass: true, IsAbstract: false, IsGenericType: false } entity])
+        {
+            throw new InvalidOperationException(
+                $"'{aggregate.FullName}.{collectionName}' must be a public collection of child entities.");
+        }
+
+        return entity;
     }
 
     private static CrudField[] GetFields(Type entity, NullabilityInfoContext nullability) =>

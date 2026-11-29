@@ -21,7 +21,6 @@ internal sealed record ResourceSettings(
 
 internal sealed record ChildSettings(
     string Collection,
-    string Resource,
     string Route,
     string? CreateMethod,
     string? UpdateMethod,

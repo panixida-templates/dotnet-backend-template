@@ -26,7 +26,9 @@ internal static class CrudGenerator
             var childArtifacts = artifacts.Where(artifact => artifact.Child).ToArray();
             var childNames = childArtifacts.Select(artifact => artifact.Name).ToArray();
             var project = DomainProject.Find(repository, job.PathToModels);
-            var assembly = job.DeleteGenerated ? null : await GetDomainAsync(repository, project, domains);
+            var assembly = job.DeleteGenerated && childArtifacts.Length == 0
+                ? null
+                : await GetDomainAsync(repository, project, domains);
             foreach (var settings in job.Models)
             {
                 if (settings is null)
@@ -37,7 +39,7 @@ internal static class CrudGenerator
                 var target = project.Locate(settings.Aggregate);
                 if (rootArtifacts.Length > 0)
                 {
-                    var model = assembly is null ? null : ResourceModel.Create(assembly, target, settings);
+                    var model = job.DeleteGenerated ? null : ResourceModel.Create(assembly!, target, settings);
                     Plan(target, target.Aggregate, model, job, rootArtifacts);
                 }
 
@@ -51,12 +53,21 @@ internal static class CrudGenerator
                     throw new InvalidOperationException($"'{target.Aggregate}' requires children for Child artifacts.");
                 }
 
+                var aggregate = ResourceModel.GetAggregate(assembly!, target);
                 foreach (var child in settings.Children)
                 {
-                    var childTarget = target.ForChild(child);
-                    var model = assembly is null
+                    if (child is null || !DomainProject.IsIdentifier(child.Collection))
+                    {
+                        throw new InvalidOperationException(
+                            $"'{target.Aggregate}' requires a valid collection for each child.");
+                    }
+
+                    var entity = ResourceModel.GetChildEntity(aggregate, child.Collection);
+                    var childTarget = target.ForChild(child.Collection, entity);
+                    var model = job.DeleteGenerated
                         ? null
-                        : ResourceModel.CreateChild(assembly, target, childTarget, settings.Route, child, childNames);
+                        : ResourceModel.CreateChild(
+                            target, childTarget, (aggregate, entity), settings.Route, child, childNames);
                     Plan(childTarget, $"{target.Aggregate}.{child.Collection}", model, job, childArtifacts);
                 }
             }

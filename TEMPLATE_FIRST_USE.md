@@ -219,8 +219,9 @@ CRUD. Omitted artifacts may still be required by the generated code.
 - `overwriteExisting` allows replacing existing files for the selected
   artifacts. Its default is `false`.
 - `deleteGenerated` removes existing files at the output paths selected by the
-  job, including files with manual edits. It skips missing files, works without
-  building Domain, and cannot be combined with `overwriteExisting`.
+  job, including files with manual edits. It skips missing files and cannot be
+  combined with `overwriteExisting`. Jobs that select child artifacts build
+  Domain to resolve the entity names.
 - `needMigrate` is reserved for future use. Run the EF migrator separately.
 
 Run the project from the solution directory, using the generated project name.
@@ -246,8 +247,8 @@ different artifact selections. Each child requires:
 
 - `collection`, a public collection property whose elements derive from
   `Entity<TId>`. Use a typed Guid ID with `Value` and `Create(Guid)`.
-- `resource`, the singular name for generated types and files, such as
-  `ProductVariant`. Choose a unique name for each endpoint resource.
+  The element type supplies the name for generated types and files, such as
+  `ProductVariant`.
 - `route`, the lowercase child route segment, such as `variants`.
 - `createMethod`, `updateMethod`, and `deleteMethod` for the write artifacts
   you select. Define these public instance methods on the aggregate. Create
