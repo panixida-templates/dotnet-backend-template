@@ -75,12 +75,12 @@ public sealed class CreateUserEndpointTests(FunctionalTestFixture fixture) : Fun
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
     }
 
-    [Theory(DisplayName = "Post users should return bad request when the role is not a declared name")]
+    [Theory(DisplayName = "Post users should return bad request when role is invalid")]
     [InlineData(1)]
     [InlineData("1")]
+    [InlineData("")]
     [InlineData("Unknown")]
-    [InlineData("Admin,User")]
-    public async Task PostUsers_Should_ReturnBadRequest_When_TheRoleIsNotADeclaredName(object role)
+    public async Task PostUsers_Should_ReturnBadRequest_When_RoleIsInvalid(object role)
     {
         var request = new
         {

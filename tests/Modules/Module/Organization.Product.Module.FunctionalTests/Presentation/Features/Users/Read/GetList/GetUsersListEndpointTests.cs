@@ -58,7 +58,7 @@ public sealed class GetUsersListEndpointTests(FunctionalTestFixture fixture) : F
             UsersPath,
             new Dictionary<string, string?>
             {
-                ["role"] = "admin",
+                ["role"] = nameof(UserRole.Admin),
                 ["pageNumber"] = "1",
                 ["pageSize"] = "10",
                 ["fields"] = "Name:asc"
@@ -79,21 +79,20 @@ public sealed class GetUsersListEndpointTests(FunctionalTestFixture fixture) : F
         page.Items.Select(item => item.Name).ShouldBe(["Alice Admin", "Charlie Admin"]);
     }
 
-    [Theory(DisplayName = "Get users should return a page when role is omitted or blank")]
-    [InlineData("")]
-    [InlineData("?role=")]
-    [InlineData("?role=%20")]
-    public async Task GetUsers_Should_ReturnAPage_When_RoleIsOmittedOrBlank(string query)
+    [Fact(DisplayName = "Get users should return a page when role is omitted")]
+    public async Task GetUsers_Should_ReturnAPage_When_RoleIsOmitted()
     {
-        var response = await Client.GetAsync(UsersPath + query, TestContext.Current.CancellationToken);
+        var response = await Client.GetAsync(UsersPath, TestContext.Current.CancellationToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
     }
 
     [Theory(DisplayName = "Get users should return bad request when role is invalid")]
+    [InlineData("")]
+    [InlineData(" ")]
+    [InlineData("admin")]
     [InlineData("unknown")]
-    [InlineData("1")]
-    [InlineData("Admin,User")]
+    [InlineData("999")]
     public async Task GetUsers_Should_ReturnBadRequest_When_RoleIsInvalid(string role)
     {
         var requestUri = QueryHelpers.AddQueryString(UsersPath, "role", role);

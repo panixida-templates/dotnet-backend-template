@@ -17,7 +17,7 @@ internal sealed class GetUsersListEndpoint : IEndpoint<UsersEndpoints>
     }
 
     private static async Task<IResult> HandleAsync(
-        GetUsersListRequest request,
+        [AsParameters] GetUsersListRequest request,
         [AsParameters] PaginationParameters paginationParameters,
         [AsParameters] SortingParameters sortingParameters,
         IMediator mediator,
