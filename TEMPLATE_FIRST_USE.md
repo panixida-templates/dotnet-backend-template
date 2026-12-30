@@ -136,13 +136,17 @@ The Core architecture packages use these suffixes to discover modules.
 The generated template starts without sample business features or pre-generated migrations.
 Create the first real feature slice only after final names and namespaces are set.
 
-To scaffold CRUD for an existing aggregate, configure `jobs` in
-`tools/Organization.Product.CodeGenerator/appsettings.json` using the
-[Core generator examples](https://github.com/panixida-dotnet-core/backend-code-generator#quick-start).
-The default list is empty. Run the tool from the solution root.
+For CRUD generation, configure `jobs` in `tools/Organization.Product.CodeGenerator/appsettings.json`.
+The default list is empty. Adapt the [Core example](https://github.com/panixida-dotnet-core/backend-code-generator/blob/48a038dde44955b263dd1a6638fb4853cde2aeb2/tests/PANiXiDA.Core.Backend.CodeGenerator.UnitTests/Fixtures/Backend/tools/Generator/appsettings.json)
+to your aggregate and set `pathToModels` relative to the solution root.
+
+For a single aggregate without text search, omit `children` and `searchFields`.
+Keep the root artifacts in `generatedFiles`, including `Filter` and `FilterValidator`,
+and omit `GetRequest` and all `Child*` entries. Run from the solution root.
 
 ```bash
 dotnet run --project tools/Organization.Product.CodeGenerator
+dotnet format --severity warn
 ```
 
 Use this structure for a feature:
