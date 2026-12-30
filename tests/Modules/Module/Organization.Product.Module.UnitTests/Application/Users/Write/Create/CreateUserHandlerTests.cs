@@ -60,7 +60,9 @@ public sealed class CreateUserHandlerTests
 
         result.IsFailure.ShouldBeTrue();
         result.Errors.Count.ShouldBe(6);
-        result.Errors.ShouldContain(error => error.Message == $"User role '{int.MaxValue}' is invalid.");
+        var roleError = result.Errors.Single(error => error.Message == $"User role '{int.MaxValue}' is invalid.");
+        roleError.Type.ShouldBe(ErrorType.Validation);
+        roleError.ShouldHaveField(nameof(UserRole));
         result.Errors.ShouldContain(error => error.Message == "User name cannot be empty.");
         result.Errors.ShouldContain(error => error.Message == "Email cannot be empty.");
         result.Errors.ShouldContain(error => error.Message == "Phone number cannot be empty.");

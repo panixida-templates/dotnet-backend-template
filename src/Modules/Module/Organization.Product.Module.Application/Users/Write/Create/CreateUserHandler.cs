@@ -1,3 +1,4 @@
+using Organization.Product.Module.Application.Enumerations;
 using Organization.Product.Module.Domain.Users;
 using Organization.Product.Module.Domain.Users.Abstractions;
 using Organization.Product.Module.Domain.Users.ValueObjects;
