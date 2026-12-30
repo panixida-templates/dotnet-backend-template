@@ -24,10 +24,9 @@ The generated service is not supposed to keep every template artifact forever.
 After generation, follow `TEMPLATE_FIRST_USE.md` in the generated service or in
 this repository to create the first real feature and fill project-specific documentation.
 
-This repository keeps source examples for template maintainers under
-`RepositoryExamples` folders. They are excluded from `dotnet new` output and
-from the NuGet template package content. Marker and assembly files stay outside
-that folder convention so generated services keep empty but valid projects.
+The Users example, its migrations and related tests follow the same layer and
+folder conventions as a service. Both the NuGet package and `dotnet new` exclude
+the example, leaving a single module ready for the first feature.
 
 ## Template Parameters
 

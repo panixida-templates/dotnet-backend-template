@@ -48,7 +48,11 @@
                     ../icon.png;
                     ../LICENSE;
                     ../*.nupkg;
-                    ../**/RepositoryExamples/**"
+                    ../**/Users/**;
+                    ../**/Persistence/Core/Migrations/**;
+                    ../**/*.IntegrationTests/Infrastructure/DependencyInjection/ServiceCollectionExtensionsTests.cs;
+                    ../**/*.IntegrationTests/Infrastructure/Persistence/Core/ModuleWriteDbContextTests.cs;
+                    ../**/*.FunctionalTests/Host/Configurations/MessagingStartupTests.cs"
                  PackagePath="content/%(Link)" />
         <Content Include="content\**\*"
                  Pack="true"
