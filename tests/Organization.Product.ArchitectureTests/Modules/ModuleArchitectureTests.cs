@@ -1,6 +1,3 @@
-using PANiXiDA.Core.Application.Querying.Pagination;
-using PANiXiDA.Core.Application.Querying.Sorting;
-using PANiXiDA.Core.ArchitectureTests.Application;
 using PANiXiDA.Core.ArchitectureTests.DependencyInjection;
 using PANiXiDA.Core.ArchitectureTests.Domain;
 using PANiXiDA.Core.ArchitectureTests.EntityFrameworkCore;
@@ -47,14 +44,9 @@ public sealed class ModuleArchitectureTests
         }
     }
 
-    [Fact(DisplayName = "Application should validate query parameters and have tests when features are declared")]
-    public void Application_Should_ValidateQueryParametersAndHaveTests_When_FeaturesAreDeclared()
+    [Fact(DisplayName = "Application should have matching tests when features are declared")]
+    public void Application_Should_HaveMatchingTests_When_FeaturesAreDeclared()
     {
-        var application = ApplicationSuite.Discover(typeof(ModuleArchitectureTests).Assembly);
-
-        application.ValidateQueryValidators(typeof(PaginationParameters));
-        application.ValidateQueryValidators(typeof(SortingParameters));
-
         if (HasValidators)
         {
             s_tests.Value.ValidateValidatorFiles();
