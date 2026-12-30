@@ -1,9 +1,11 @@
+using Organization.Product.Module.Application.Enumerations;
 using Organization.Product.Module.Application.Users.Write.Update;
 using Organization.Product.Module.Domain.Users;
 using Organization.Product.Module.Domain.Users.Abstractions;
-using Organization.Product.Module.Domain.Users.Enumerations;
 using Organization.Product.Module.Domain.Users.ValueObjects;
 using Organization.Product.Testing.Users;
+
+using DomainUserRole = Organization.Product.Module.Domain.Users.Enumerations.UserRole;
 
 namespace Organization.Product.Module.UnitTests.Application.Users.Write.Update;
 
@@ -13,7 +15,7 @@ public sealed class UpdateUserHandlerTests
     public async Task HandleAsync_Should_ReturnFailure_When_IdIsEmpty()
     {
         var usersRepository = Substitute.For<IUsersRepository>();
-        var handler = new UpdateUserHandler(usersRepository, new UserTestClock());
+        var handler = new UpdateUserHandler(usersRepository);
         var command = CreateCommand(Guid.Empty);
 
         var result = await handler.HandleAsync(command, TestContext.Current.CancellationToken);
@@ -38,7 +40,7 @@ public sealed class UpdateUserHandlerTests
                 Arg.Is<UserId>(id => id.Value == userId),
                 cancellationToken)
             .Returns(Task.FromResult<User?>(null));
-        var handler = new UpdateUserHandler(usersRepository, new UserTestClock());
+        var handler = new UpdateUserHandler(usersRepository);
 
         var result = await handler.HandleAsync(CreateCommand(userId), cancellationToken);
 
@@ -55,32 +57,32 @@ public sealed class UpdateUserHandlerTests
     {
         var cancellationToken = TestContext.Current.CancellationToken;
         var user = User.Create(
-            role: UserRole.User,
+            role: DomainUserRole.User,
             name: UserName.Create("John Doe").Value,
             email: Email.Create("john@example.com").Value,
             phone: PhoneNumber.Create("+12345678901").Value,
-            birthDate: BirthDate.Create(value: UserTestClock.Today.AddYears(-30), today: UserTestClock.Today).Value,
+            birthDate: BirthDate.Create(UserTestDates.BirthDate).Value,
             avatar: Avatar.Create("https://example.com/avatar.png").Value);
         var usersRepository = Substitute.For<IUsersRepository>();
         usersRepository
             .GetByIdAsync(user.Id, cancellationToken)
             .Returns(Task.FromResult<User?>(user));
-        var handler = new UpdateUserHandler(usersRepository, new UserTestClock());
+        var handler = new UpdateUserHandler(usersRepository);
         var command = new UpdateUserCommand(
             Id: user.Id.Value,
-            Role: "",
+            Role: (UserRole)int.MaxValue,
             Name: "",
             Email: "invalid-email",
             Phone: "123",
-            BirthDate: UserTestClock.Today.AddYears(-18).AddDays(1),
+            BirthDate: DateOnly.FromDateTime(TimeProvider.System.GetUtcNow().UtcDateTime).AddYears(-1),
             Avatar: new string('a', 2049));
 
         var result = await handler.HandleAsync(command, cancellationToken);
 
         result.IsFailure.ShouldBeTrue();
         result.Errors.Count.ShouldBe(6);
-        user.Role.ShouldBe(UserRole.User);
-        user.BirthDate.Value.ShouldBe(UserTestClock.Today.AddYears(-30));
+        user.Role.ShouldBe(DomainUserRole.User);
+        user.BirthDate.Value.ShouldBe(UserTestDates.BirthDate);
         user.Avatar.ShouldNotBeNull();
         user.Avatar.Value.ShouldBe("https://example.com/avatar.png");
         user.GetDomainEvents().ShouldBeEmpty();
@@ -96,21 +98,21 @@ public sealed class UpdateUserHandlerTests
     {
         var cancellationToken = TestContext.Current.CancellationToken;
         var user = User.Create(
-            role: UserRole.User,
+            role: DomainUserRole.User,
             name: UserName.Create("John Doe").Value,
             email: Email.Create("old@example.com").Value,
             phone: PhoneNumber.Create("+12345678901").Value,
-            birthDate: BirthDate.Create(value: UserTestClock.Today.AddYears(-30), today: UserTestClock.Today).Value,
+            birthDate: BirthDate.Create(UserTestDates.BirthDate).Value,
             avatar: Avatar.Create("https://example.com/avatar.png").Value);
         var usersRepository = Substitute.For<IUsersRepository>();
         usersRepository
             .GetByIdAsync(user.Id, cancellationToken)
             .Returns(Task.FromResult<User?>(user));
-        var handler = new UpdateUserHandler(usersRepository, new UserTestClock());
-        var newBirthDate = UserTestClock.Today.AddYears(-40);
+        var handler = new UpdateUserHandler(usersRepository);
+        var newBirthDate = UserTestDates.UpdatedBirthDate;
         var command = new UpdateUserCommand(
             Id: user.Id.Value,
-            Role: "Moderator",
+            Role: UserRole.Moderator,
             Name: "Jane Doe",
             Email: "new@example.com",
             Phone: "+19876543210",
@@ -120,7 +122,7 @@ public sealed class UpdateUserHandlerTests
         var result = await handler.HandleAsync(command, cancellationToken);
 
         result.IsSuccess.ShouldBeTrue();
-        user.Role.Name.ShouldBe("Moderator");
+        user.Role.ShouldBe(DomainUserRole.Moderator);
         user.Name.Value.ShouldBe("Jane Doe");
         user.Email.Value.ShouldBe("new@example.com");
         user.Phone.Value.ShouldBe("+19876543210");
@@ -133,11 +135,11 @@ public sealed class UpdateUserHandlerTests
     {
         return new UpdateUserCommand(
             Id: id,
-            Role: "User",
+            Role: UserRole.User,
             Name: "John Doe",
             Email: "john@example.com",
             Phone: "+12345678901",
-            BirthDate: UserTestClock.Today.AddYears(-30),
+            BirthDate: UserTestDates.BirthDate,
             Avatar: null);
     }
 }

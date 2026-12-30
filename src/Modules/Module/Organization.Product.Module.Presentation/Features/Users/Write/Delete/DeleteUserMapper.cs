@@ -1,8 +1,11 @@
 using Organization.Product.Module.Application.Users.Write.Delete;
 
+using Riok.Mapperly.Abstractions;
+
 namespace Organization.Product.Module.Presentation.Features.Users.Write.Delete;
 
-internal static class DeleteUserMapper
+[Mapper]
+internal static partial class DeleteUserMapper
 {
-    internal static DeleteUserCommand ToCommand(Guid id) => new(id);
+    internal static partial DeleteUserCommand ToCommand(Guid id);
 }

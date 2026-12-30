@@ -11,14 +11,14 @@ public sealed class UserTests
     [Fact(DisplayName = "Create should create user with normalized values when input is valid")]
     public void Create_Should_CreateUserWithNormalizedValues_When_InputIsValid()
     {
-        var birthDate = UserTestClock.Today.AddYears(-30);
+        var birthDate = UserTestDates.BirthDate;
 
         var user = User.Create(
             role: UserRole.Create(" Admin ").Value,
             name: UserName.Create("  John Doe  ").Value,
             email: Email.Create("  JOHN.DOE@EXAMPLE.COM  ").Value,
             phone: PhoneNumber.Create("  +1 (234) 567-8901  ").Value,
-            birthDate: BirthDate.Create(value: birthDate, today: UserTestClock.Today).Value,
+            birthDate: BirthDate.Create(birthDate).Value,
             avatar: Avatar.Create("  https://example.com/avatar.png  ").Value);
 
         user.Id.Value.ShouldNotBe(Guid.Empty);
@@ -40,16 +40,16 @@ public sealed class UserTests
             name: UserName.Create("John Doe").Value,
             email: Email.Create("old@example.com").Value,
             phone: PhoneNumber.Create("+12345678901").Value,
-            birthDate: BirthDate.Create(value: UserTestClock.Today.AddYears(-30), today: UserTestClock.Today).Value,
+            birthDate: BirthDate.Create(UserTestDates.BirthDate).Value,
             avatar: null);
-        var newBirthDate = UserTestClock.Today.AddYears(-35);
+        var newBirthDate = UserTestDates.UpdatedBirthDate;
 
         user.Update(
             role: UserRole.Admin,
             name: UserName.Create("Jane Doe").Value,
             email: Email.Create("new@example.com").Value,
             phone: PhoneNumber.Create("+19876543210").Value,
-            birthDate: BirthDate.Create(value: newBirthDate, today: UserTestClock.Today).Value,
+            birthDate: BirthDate.Create(newBirthDate).Value,
             avatar: Avatar.Create("https://example.com/new-avatar.png").Value);
 
         user.Role.ShouldBe(UserRole.Admin);
@@ -75,7 +75,7 @@ public sealed class UserTests
             name: UserName.Create("John Doe").Value,
             email: Email.Create("same@example.com").Value,
             phone: PhoneNumber.Create("+12345678901").Value,
-            birthDate: BirthDate.Create(value: UserTestClock.Today.AddYears(-30), today: UserTestClock.Today).Value,
+            birthDate: BirthDate.Create(UserTestDates.BirthDate).Value,
             avatar: Avatar.Create("https://example.com/avatar.png").Value);
 
         user.Update(
@@ -83,7 +83,7 @@ public sealed class UserTests
             name: UserName.Create("Jane Doe").Value,
             email: Email.Create("same@example.com").Value,
             phone: PhoneNumber.Create("+19876543210").Value,
-            birthDate: BirthDate.Create(value: UserTestClock.Today.AddYears(-40), today: UserTestClock.Today).Value,
+            birthDate: BirthDate.Create(UserTestDates.UpdatedBirthDate).Value,
             avatar: null);
 
         user.Email.Value.ShouldBe("same@example.com");
@@ -99,14 +99,14 @@ public sealed class UserTests
             name: UserName.Create("John Doe").Value,
             email: Email.Create("old@example.com").Value,
             phone: PhoneNumber.Create("+12345678901").Value,
-            birthDate: BirthDate.Create(value: UserTestClock.Today.AddYears(-30), today: UserTestClock.Today).Value,
+            birthDate: BirthDate.Create(UserTestDates.BirthDate).Value,
             avatar: Avatar.Create("https://example.com/avatar.png").Value);
         user.Update(
             role: UserRole.User,
             name: UserName.Create("John Doe").Value,
             email: Email.Create("new@example.com").Value,
             phone: PhoneNumber.Create("+12345678901").Value,
-            birthDate: BirthDate.Create(value: UserTestClock.Today.AddYears(-30), today: UserTestClock.Today).Value,
+            birthDate: BirthDate.Create(UserTestDates.BirthDate).Value,
             avatar: Avatar.Create("https://example.com/avatar.png").Value);
 
         user.GetDomainEvents().ShouldNotBeEmpty();

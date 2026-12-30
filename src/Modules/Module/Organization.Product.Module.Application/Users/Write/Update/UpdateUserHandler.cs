@@ -1,11 +1,10 @@
 using Organization.Product.Module.Domain.Users;
 using Organization.Product.Module.Domain.Users.Abstractions;
-using Organization.Product.Module.Domain.Users.Enumerations;
 using Organization.Product.Module.Domain.Users.ValueObjects;
 
 namespace Organization.Product.Module.Application.Users.Write.Update;
 
-public sealed class UpdateUserHandler(IUsersRepository usersRepository, TimeProvider timeProvider)
+public sealed class UpdateUserHandler(IUsersRepository usersRepository)
     : ICommandHandler<UpdateUserCommand, Result>, IRequireTransaction
 {
     public async Task<Result> HandleAsync(
@@ -30,12 +29,11 @@ public sealed class UpdateUserHandler(IUsersRepository usersRepository, TimeProv
                     .WithField(nameof(User)));
         }
 
-        var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
-        var roleResult = UserRole.Create(command.Role);
+        var roleResult = command.Role.ToDomainResult();
         var nameResult = UserName.Create(command.Name);
         var emailResult = Email.Create(command.Email);
         var phoneResult = PhoneNumber.Create(command.Phone);
-        var birthDateResult = BirthDate.Create(value: command.BirthDate, today: today);
+        var birthDateResult = BirthDate.Create(command.BirthDate);
         var avatarResult = Avatar.Create(command.Avatar);
         var validationResult = Result.Combine(
             roleResult,

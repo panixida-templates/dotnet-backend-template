@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 
+using Organization.Product.Module.Application.Enumerations;
 using Organization.Product.Module.Presentation.Features.Users.Read.GetDetails;
 using Organization.Product.Module.Presentation.Features.Users.Write.Create;
 using Organization.Product.Module.Presentation.Features.Users.Write.Update;
@@ -18,7 +19,7 @@ public sealed class UpdateUserEndpointTests(FunctionalTestFixture fixture) : Fun
         var createResponse = await Client.PostAsJsonAsync(
             UsersPath,
             new CreateUserRequest(
-                Role: "User",
+                Role: UserRole.User,
                 Name: "John Doe",
                 Email: "old@example.com",
                 Phone: "+12345678901",
@@ -35,7 +36,7 @@ public sealed class UpdateUserEndpointTests(FunctionalTestFixture fixture) : Fun
 
         var birthDate = new DateOnly(year: 1980, month: 6, day: 15);
         var request = new UpdateUserRequest(
-            Role: "Moderator",
+            Role: UserRole.Moderator,
             Name: "Jane Doe",
             Email: "new@example.com",
             Phone: "+19876543210",

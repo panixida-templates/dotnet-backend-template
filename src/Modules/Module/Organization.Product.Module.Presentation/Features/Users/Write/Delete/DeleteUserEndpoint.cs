@@ -12,7 +12,6 @@ internal sealed class DeleteUserEndpoint : IEndpoint<UsersEndpoints>
     public void Map(EndpointMapBuilder builder)
     {
         builder.MapDelete(builder.Route, HandleAsync)
-            .AllowAnonymous()
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status404NotFound);
     }

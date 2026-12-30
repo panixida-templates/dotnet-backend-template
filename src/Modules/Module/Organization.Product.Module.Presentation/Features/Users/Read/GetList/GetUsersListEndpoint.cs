@@ -12,12 +12,12 @@ internal sealed class GetUsersListEndpoint : IEndpoint<UsersEndpoints>
     public void Map(EndpointMapBuilder builder)
     {
         builder.MapGet(builder.Route, HandleAsync)
-            .AllowAnonymous()
-            .Produces<PaginationResult<UserListItemResponse>>(StatusCodes.Status200OK);
+            .Produces<PaginationResult<UserListItemResponse>>(StatusCodes.Status200OK)
+            .ProducesProblem(StatusCodes.Status400BadRequest);
     }
 
     private static async Task<IResult> HandleAsync(
-        [AsParameters] GetUsersListRequest request,
+        GetUsersListRequest request,
         [AsParameters] PaginationParameters paginationParameters,
         [AsParameters] SortingParameters sortingParameters,
         IMediator mediator,

@@ -12,7 +12,6 @@ internal sealed class GetUserDetailsEndpoint : IEndpoint<UsersEndpoints>
     public void Map(EndpointMapBuilder builder)
     {
         builder.MapGet(builder.Route, HandleAsync)
-            .AllowAnonymous()
             .Produces<UserDetailsResponse>(StatusCodes.Status200OK)
             .ProducesProblem(StatusCodes.Status404NotFound);
     }

@@ -1,14 +1,13 @@
-using Organization.Product.Module.Domain.Users.Enumerations;
 using Organization.Product.Module.Domain.Users.ValueObjects;
 
 namespace Organization.Product.Module.Application.Users.Write.Create;
 
 public sealed class CreateUserCommandValidator : AbstractValidator<CreateUserCommand>
 {
-    public CreateUserCommandValidator(TimeProvider timeProvider)
+    public CreateUserCommandValidator()
     {
         RuleFor(command => command.Role)
-            .MustBeValidDomainValue(UserRole.Create);
+            .IsInEnum();
 
         RuleFor(command => command.Name)
             .MustBeValidDomainValue(UserName.Create);
@@ -20,9 +19,7 @@ public sealed class CreateUserCommandValidator : AbstractValidator<CreateUserCom
             .MustBeValidDomainValue(PhoneNumber.Create);
 
         RuleFor(command => command.BirthDate)
-            .MustBeValidDomainValue(value => BirthDate.Create(
-                value: value,
-                today: DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime)));
+            .MustBeValidDomainValue(BirthDate.Create);
 
         RuleFor(command => command.Avatar)
             .MustBeValidDomainValue(Avatar.Create);

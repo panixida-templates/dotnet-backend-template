@@ -21,7 +21,7 @@ public sealed class UserBySearchQuerySpecificationTests
             name: UserName.Create("John Doe").Value,
             email: Email.Create("john@example.com").Value,
             phone: PhoneNumber.Create("+12345678901").Value,
-            birthDate: BirthDate.Create(value: UserTestClock.Today.AddYears(-30), today: UserTestClock.Today).Value,
+            birthDate: BirthDate.Create(UserTestDates.BirthDate).Value,
             avatar: Avatar.Create("https://example.com/avatar.png").Value);
         var specification = new UserBySearchQuerySpecification(searchQuery);
 

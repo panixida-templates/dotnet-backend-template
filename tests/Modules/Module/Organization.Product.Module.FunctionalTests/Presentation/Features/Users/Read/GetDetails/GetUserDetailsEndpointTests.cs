@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 
+using Organization.Product.Module.Application.Enumerations;
 using Organization.Product.Module.Presentation.Features.Users.Read.GetDetails;
 using Organization.Product.Module.Presentation.Features.Users.Write.Create;
 
@@ -18,7 +19,7 @@ public sealed class GetUserDetailsEndpointTests(FunctionalTestFixture fixture) :
         var createResponse = await Client.PostAsJsonAsync(
             UsersPath,
             new CreateUserRequest(
-                Role: "Admin",
+                Role: UserRole.Admin,
                 Name: "John Details",
                 Email: "details@example.com",
                 Phone: "+12345678901",

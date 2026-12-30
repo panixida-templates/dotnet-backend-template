@@ -7,7 +7,7 @@ namespace Organization.Product.Module.Presentation.Features.Users.Read.GetDetail
 [Mapper]
 internal static partial class UserDetailsMapper
 {
-    internal static GetUserDetailsQuery ToQuery(Guid id) => new(id);
+    internal static partial GetUserDetailsQuery ToQuery(Guid id);
 
     internal static partial UserDetailsResponse ToResponse(UserDetailsReadModel readModel);
 }

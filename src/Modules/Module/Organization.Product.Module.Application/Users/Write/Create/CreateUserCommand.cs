@@ -1,7 +1,9 @@
+using Organization.Product.Module.Application.Enumerations;
+
 namespace Organization.Product.Module.Application.Users.Write.Create;
 
 public sealed record CreateUserCommand(
-    string Role,
+    UserRole Role,
     string Name,
     string Email,
     string Phone,

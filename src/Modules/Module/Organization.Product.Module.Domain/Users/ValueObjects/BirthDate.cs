@@ -11,8 +11,10 @@ public sealed partial class BirthDate : ValueObject
 
     public DateOnly Value { get; }
 
-    public static Result<BirthDate> Create(DateOnly value, DateOnly today)
+    public static Result<BirthDate> Create(DateOnly value)
     {
+        var today = DateOnly.FromDateTime(TimeProvider.System.GetUtcNow().UtcDateTime);
+
         if (value > today)
         {
             return Result.Failure<BirthDate>(
@@ -57,10 +59,5 @@ public sealed partial class BirthDate : ValueObject
     public bool IsAtLeast(int age, DateOnly onDate)
     {
         return GetAge(onDate) >= age;
-    }
-
-    internal static BirthDate Restore(DateOnly value)
-    {
-        return new BirthDate(value);
     }
 }

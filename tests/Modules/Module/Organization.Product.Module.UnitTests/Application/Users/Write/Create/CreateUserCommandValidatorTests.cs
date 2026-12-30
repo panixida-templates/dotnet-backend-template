@@ -1,5 +1,5 @@
+using Organization.Product.Module.Application.Enumerations;
 using Organization.Product.Module.Application.Users.Write.Create;
-using Organization.Product.Testing.Users;
 
 namespace Organization.Product.Module.UnitTests.Application.Users.Write.Create;
 
@@ -8,9 +8,9 @@ public sealed class CreateUserCommandValidatorTests
     [Fact(DisplayName = "Validate should reject request when email is invalid")]
     public void Validate_Should_RejectRequest_When_EmailIsInvalid()
     {
-        var validator = new CreateUserCommandValidator(new UserTestClock());
+        var validator = new CreateUserCommandValidator();
         var request = new CreateUserCommand(
-            Role: "Admin",
+            Role: UserRole.Admin,
             Name: "Alice",
             Email: "invalid",
             Phone: "+12345678901",
@@ -22,26 +22,20 @@ public sealed class CreateUserCommandValidatorTests
         result.Errors.ShouldContain(error => error.PropertyName == nameof(request.Email));
     }
 
-    [Fact(DisplayName = "Validate should accept the birth date when the user turns eighteen")]
-    public void Validate_Should_AcceptTheBirthDate_When_TheUserTurnsEighteen()
+    [Fact(DisplayName = "Validate should reject the role when the value is undefined")]
+    public void Validate_Should_RejectTheRole_When_TheValueIsUndefined()
     {
-        var clock = Substitute.For<TimeProvider>();
-        var birthday = new UserTestClock().GetUtcNow();
-        clock.GetUtcNow().Returns(birthday.AddDays(-1));
-        var validator = new CreateUserCommandValidator(clock);
+        var validator = new CreateUserCommandValidator();
         var request = new CreateUserCommand(
-            Role: "User",
+            Role: (UserRole)int.MaxValue,
             Name: "Alice",
             Email: "alice@example.com",
             Phone: "+12345678901",
-            BirthDate: UserTestClock.Today.AddYears(-18),
+            BirthDate: new DateOnly(year: 1990, month: 1, day: 1),
             Avatar: null);
 
-        var before = validator.Validate(request);
-        clock.GetUtcNow().Returns(birthday);
-        var onBirthday = validator.Validate(request);
+        var result = validator.Validate(request);
 
-        before.Errors.ShouldHaveSingleItem().PropertyName.ShouldBe(nameof(request.BirthDate));
-        onBirthday.IsValid.ShouldBeTrue();
+        result.Errors.ShouldHaveSingleItem().PropertyName.ShouldBe(nameof(request.Role));
     }
 }

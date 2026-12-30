@@ -8,10 +8,10 @@ namespace Organization.Product.Module.UnitTests.Domain.Users.Specifications;
 
 public sealed class UserByRoleSpecificationTests
 {
-    [Theory(DisplayName = "IsSatisfiedBy should match role when role differs by case")]
-    [InlineData("admin", true)]
-    [InlineData("User", false)]
-    public void IsSatisfiedBy_Should_MatchRole_When_RoleDiffersByCase(
+    [Theory(DisplayName = "IsSatisfiedBy should compare roles when a role is specified")]
+    [InlineData(nameof(UserRole.Admin), true)]
+    [InlineData(nameof(UserRole.User), false)]
+    public void IsSatisfiedBy_Should_CompareRoles_When_ARoleIsSpecified(
         string role,
         bool expected)
     {
@@ -20,9 +20,9 @@ public sealed class UserByRoleSpecificationTests
             name: UserName.Create("John Doe").Value,
             email: Email.Create("john.doe@example.com").Value,
             phone: PhoneNumber.Create("+12345678901").Value,
-            birthDate: BirthDate.Create(value: UserTestClock.Today.AddYears(-30), today: UserTestClock.Today).Value,
+            birthDate: BirthDate.Create(UserTestDates.BirthDate).Value,
             avatar: Avatar.Create("https://example.com/avatar.png").Value);
-        var specification = new UserByRoleSpecification(role);
+        var specification = new UserByRoleSpecification(UserRole.FromName(role));
 
         specification.IsSatisfiedBy(user).ShouldBe(expected);
         specification.ToExpression().Compile()(user).ShouldBe(expected);

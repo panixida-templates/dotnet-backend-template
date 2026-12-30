@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 
+using Organization.Product.Module.Application.Enumerations;
 using Organization.Product.Module.Presentation.Features.Users.Write.Create;
 
 using static Organization.Product.Module.FunctionalTests.Presentation.Features.Users.UsersApiConstants;
@@ -16,7 +17,7 @@ public sealed class DeleteUserEndpointTests(FunctionalTestFixture fixture) : Fun
         var createResponse = await Client.PostAsJsonAsync(
             UsersPath,
             new CreateUserRequest(
-                Role: "User",
+                Role: UserRole.User,
                 Name: "John Doe",
                 Email: "delete@example.com",
                 Phone: "+12345678901",

@@ -1,7 +1,12 @@
+using System.Text.Json.Serialization;
+
+using Organization.Product.Module.Application.Enumerations;
+using Organization.Product.Module.Presentation.Features.Users.Binding;
+
 namespace Organization.Product.Module.Presentation.Features.Users.Write.Update;
 
 internal sealed record UpdateUserRequest(
-    string Role,
+    [property: JsonConverter(typeof(UserRoleJsonConverter))] UserRole Role,
     string Name,
     string Email,
     string Phone,

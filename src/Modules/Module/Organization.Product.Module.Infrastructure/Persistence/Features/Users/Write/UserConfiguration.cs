@@ -56,7 +56,7 @@ internal sealed class UserConfiguration : AuditableEntityConfiguration<User>
         builder.Property(item => item.BirthDate)
             .HasConversion(
                 birthDate => birthDate.Value,
-                value => BirthDate.Restore(value))
+                value => BirthDate.Create(value).Value)
             .IsRequired();
 
         builder.Property(item => item.Avatar)

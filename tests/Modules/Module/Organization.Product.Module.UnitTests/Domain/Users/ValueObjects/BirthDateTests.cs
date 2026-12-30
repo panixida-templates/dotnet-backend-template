@@ -1,5 +1,4 @@
 using Organization.Product.Module.Domain.Users.ValueObjects;
-using Organization.Product.Testing.Users;
 
 namespace Organization.Product.Module.UnitTests.Domain.Users.ValueObjects;
 
@@ -8,9 +7,10 @@ public sealed class BirthDateTests
     [Fact(DisplayName = "Create should return birth date when user is old enough")]
     public void Create_Should_ReturnBirthDate_When_UserIsOldEnough()
     {
-        var birthDate = UserTestClock.Today.AddYears(-BirthDate.MinimumAge);
+        var today = DateOnly.FromDateTime(TimeProvider.System.GetUtcNow().UtcDateTime);
+        var birthDate = today.AddYears(-BirthDate.MinimumAge);
 
-        var result = BirthDate.Create(value: birthDate, today: UserTestClock.Today);
+        var result = BirthDate.Create(birthDate);
 
         result.IsSuccess.ShouldBeTrue();
         result.Value.Value.ShouldBe(birthDate);
@@ -19,9 +19,9 @@ public sealed class BirthDateTests
     [Fact(DisplayName = "Create should return failure when birth date is in future")]
     public void Create_Should_ReturnFailure_When_BirthDateIsInFuture()
     {
-        var value = UserTestClock.Today.AddDays(1);
+        var value = DateOnly.FromDateTime(TimeProvider.System.GetUtcNow().UtcDateTime).AddYears(1);
 
-        var result = BirthDate.Create(value: value, today: UserTestClock.Today);
+        var result = BirthDate.Create(value);
 
         var error = result.ShouldHaveSingleError(
             ErrorType.Validation,
@@ -33,25 +33,16 @@ public sealed class BirthDateTests
     [Fact(DisplayName = "Create should return failure when user is below the minimum age")]
     public void Create_Should_ReturnFailure_When_UserIsBelowTheMinimumAge()
     {
-        var value = UserTestClock.Today.AddYears(-BirthDate.MinimumAge).AddDays(1);
+        var today = DateOnly.FromDateTime(TimeProvider.System.GetUtcNow().UtcDateTime);
+        var value = today.AddYears(1 - BirthDate.MinimumAge);
 
-        var result = BirthDate.Create(value: value, today: UserTestClock.Today);
+        var result = BirthDate.Create(value);
 
         var error = result.ShouldHaveSingleError(
             ErrorType.Validation,
             "User must be at least 18 years old.");
 
         error.ShouldHaveField(nameof(BirthDate));
-    }
-
-    [Fact(DisplayName = "Restore should preserve the stored date when reading a user")]
-    public void Restore_Should_PreserveTheStoredDate_When_ReadingAUser()
-    {
-        var value = new DateOnly(year: 1990, month: 6, day: 15);
-
-        var birthDate = BirthDate.Restore(value);
-
-        birthDate.Value.ShouldBe(value);
     }
 
     [Theory(DisplayName = "GetAge should calculate age when date is on or after birth date")]
@@ -68,9 +59,7 @@ public sealed class BirthDateTests
         int onDay,
         int expectedAge)
     {
-        var birthDate = BirthDate.Create(
-            value: new DateOnly(birthYear, birthMonth, birthDay),
-            today: UserTestClock.Today).Value;
+        var birthDate = BirthDate.Create(new DateOnly(birthYear, birthMonth, birthDay)).Value;
 
         var age = birthDate.GetAge(new DateOnly(onYear, onMonth, onDay));
 
@@ -81,8 +70,7 @@ public sealed class BirthDateTests
     public void GetAge_Should_Throw_When_CalculationDateIsEarlierThanBirthDate()
     {
         var birthDate = BirthDate.Create(
-            value: UserTestClock.Today.AddYears(-30),
-            today: UserTestClock.Today).Value;
+            DateOnly.FromDateTime(TimeProvider.System.GetUtcNow().UtcDateTime).AddYears(-30)).Value;
 
         var exception = Should.Throw<ArgumentOutOfRangeException>(
             () => birthDate.GetAge(birthDate.Value.AddDays(-1)));
@@ -97,9 +85,7 @@ public sealed class BirthDateTests
         int requiredAge,
         bool expected)
     {
-        var birthDate = BirthDate.Create(
-            value: new DateOnly(2000, 1, 1),
-            today: UserTestClock.Today).Value;
+        var birthDate = BirthDate.Create(new DateOnly(2000, 1, 1)).Value;
 
         var result = birthDate.IsAtLeast(requiredAge, new DateOnly(2021, 1, 1));
 
@@ -109,12 +95,8 @@ public sealed class BirthDateTests
     [Fact(DisplayName = "Equals should compare by value when birth dates are equal")]
     public void Equals_Should_CompareByValue_When_BirthDatesAreEqual()
     {
-        var first = BirthDate.Create(
-            value: new DateOnly(2000, 1, 1),
-            today: UserTestClock.Today).Value;
-        var second = BirthDate.Create(
-            value: new DateOnly(2000, 1, 1),
-            today: UserTestClock.Today).Value;
+        var first = BirthDate.Create(new DateOnly(2000, 1, 1)).Value;
+        var second = BirthDate.Create(new DateOnly(2000, 1, 1)).Value;
 
         first.ShouldBe(second);
     }
@@ -122,9 +104,7 @@ public sealed class BirthDateTests
     [Fact(DisplayName = "ToString should format the value when initialized")]
     public void ToString_Should_FormatValue_When_Initialized()
     {
-        var value = BirthDate.Create(
-            value: new DateOnly(year: 1990, month: 1, day: 1),
-            today: UserTestClock.Today).Value;
+        var value = BirthDate.Create(new DateOnly(year: 1990, month: 1, day: 1)).Value;
 
         var text = value.ToString();
 

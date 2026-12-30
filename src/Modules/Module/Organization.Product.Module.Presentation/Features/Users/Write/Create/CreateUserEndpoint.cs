@@ -14,7 +14,6 @@ internal sealed class CreateUserEndpoint : IEndpoint<UsersEndpoints>
     public void Map(EndpointMapBuilder builder)
     {
         builder.MapPost(builder.Route, HandleAsync)
-            .AllowAnonymous()
             .Produces<CreateUserResponse>(StatusCodes.Status201Created)
             .ProducesValidationProblem(StatusCodes.Status400BadRequest);
     }

@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 
+using Organization.Product.Module.Application.Enumerations;
 using Organization.Product.Module.Presentation.Features.Users.Read.GetDetails;
 using Organization.Product.Module.Presentation.Features.Users.Write.Create;
 
@@ -16,7 +17,7 @@ public sealed class CreateUserEndpointTests(FunctionalTestFixture fixture) : Fun
         var cancellationToken = TestContext.Current.CancellationToken;
         var birthDate = new DateOnly(year: 1985, month: 6, day: 15);
         var request = new CreateUserRequest(
-            Role: "Admin",
+            Role: UserRole.Admin,
             Name: "John Doe",
             Email: "john@example.com",
             Phone: "+12345678901",
@@ -58,7 +59,7 @@ public sealed class CreateUserEndpointTests(FunctionalTestFixture fixture) : Fun
     {
         var cancellationToken = TestContext.Current.CancellationToken;
         var request = new CreateUserRequest(
-            Role: "",
+            Role: UserRole.User,
             Name: "",
             Email: "invalid-email",
             Phone: "123",
@@ -70,6 +71,32 @@ public sealed class CreateUserEndpointTests(FunctionalTestFixture fixture) : Fun
             request,
             JsonOptions,
             cancellationToken);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+    }
+
+    [Theory(DisplayName = "Post users should return bad request when the role is not a declared name")]
+    [InlineData(1)]
+    [InlineData("1")]
+    [InlineData("Unknown")]
+    [InlineData("Admin,User")]
+    public async Task PostUsers_Should_ReturnBadRequest_When_TheRoleIsNotADeclaredName(object role)
+    {
+        var request = new
+        {
+            Role = role,
+            Name = "John Doe",
+            Email = "john@example.com",
+            Phone = "+12345678901",
+            BirthDate = new DateOnly(year: 1990, month: 6, day: 15),
+            Avatar = "https://example.com/avatar.png"
+        };
+
+        var response = await Client.PostAsJsonAsync(
+            UsersPath,
+            request,
+            JsonOptions,
+            TestContext.Current.CancellationToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
     }

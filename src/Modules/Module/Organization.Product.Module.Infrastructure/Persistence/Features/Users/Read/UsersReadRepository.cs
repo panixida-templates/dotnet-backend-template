@@ -45,8 +45,7 @@ public sealed class UsersReadRepository(ModuleReadDbContext dbContext) :
     {
         if (filterParameters.Role is { } role)
         {
-            var name = role.ToString();
-            query = query.Where(user => user.Role == name);
+            query = query.Where(user => user.Role == role);
         }
 
         return query;

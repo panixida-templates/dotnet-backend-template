@@ -12,7 +12,6 @@ internal sealed class UpdateUserEndpoint : IEndpoint<UsersEndpoints>
     public void Map(EndpointMapBuilder builder)
     {
         builder.MapPut(builder.Route, HandleAsync)
-            .AllowAnonymous()
             .Produces(StatusCodes.Status204NoContent)
             .ProducesValidationProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status404NotFound);

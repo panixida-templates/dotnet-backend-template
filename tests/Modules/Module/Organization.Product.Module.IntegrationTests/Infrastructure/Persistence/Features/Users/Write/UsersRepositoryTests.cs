@@ -18,13 +18,13 @@ public sealed class UsersRepositoryTests(IntegrationTestFixture fixture)
     public async Task Add_Should_PersistUser_When_TransactionIsCommitted()
     {
         var cancellationToken = TestContext.Current.CancellationToken;
-        var birthDate = UserTestClock.Today.AddYears(-35);
+        var birthDate = UserTestDates.BirthDate;
         var user = User.Create(
             role: UserRole.Admin,
             name: UserName.Create("John Doe").Value,
             email: Email.Create("john@example.com").Value,
             phone: PhoneNumber.Create("+12345678901").Value,
-            birthDate: BirthDate.Create(value: birthDate, today: UserTestClock.Today).Value,
+            birthDate: BirthDate.Create(birthDate).Value,
             avatar: Avatar.Create("https://example.com/avatar.png").Value);
 
         await AddUserAsync(user, cancellationToken);
@@ -53,9 +53,9 @@ public sealed class UsersRepositoryTests(IntegrationTestFixture fixture)
             name: UserName.Create("John Doe").Value,
             email: Email.Create("old@example.com").Value,
             phone: PhoneNumber.Create("+12345678901").Value,
-            birthDate: BirthDate.Create(value: UserTestClock.Today.AddYears(-30), today: UserTestClock.Today).Value,
+            birthDate: BirthDate.Create(UserTestDates.BirthDate).Value,
             avatar: Avatar.Create("https://example.com/avatar.png").Value);
-        var updatedBirthDate = UserTestClock.Today.AddYears(-40);
+        var updatedBirthDate = UserTestDates.UpdatedBirthDate;
         await AddUserAsync(user, cancellationToken);
 
         await using (var scope = Fixture.CreateScope())
@@ -71,7 +71,7 @@ public sealed class UsersRepositoryTests(IntegrationTestFixture fixture)
                 name: UserName.Create("Jane Doe").Value,
                 email: Email.Create("new@example.com").Value,
                 phone: PhoneNumber.Create("+19876543210").Value,
-                birthDate: BirthDate.Create(value: updatedBirthDate, today: UserTestClock.Today).Value,
+                birthDate: BirthDate.Create(updatedBirthDate).Value,
                 avatar: null);
 
             await unitOfWork.ExecuteInTransactionAsync(
@@ -105,7 +105,7 @@ public sealed class UsersRepositoryTests(IntegrationTestFixture fixture)
             name: UserName.Create("John Doe").Value,
             email: Email.Create("john.doe@example.com").Value,
             phone: PhoneNumber.Create("+12345678901").Value,
-            birthDate: BirthDate.Create(value: UserTestClock.Today.AddYears(-30), today: UserTestClock.Today).Value,
+            birthDate: BirthDate.Create(UserTestDates.BirthDate).Value,
             avatar: Avatar.Create("https://example.com/avatar.png").Value);
         await AddUserAsync(user, cancellationToken);
 
@@ -142,14 +142,14 @@ public sealed class UsersRepositoryTests(IntegrationTestFixture fixture)
             name: UserName.Create("John Doe").Value,
             email: Email.Create("same@example.com").Value,
             phone: PhoneNumber.Create("+12345678901").Value,
-            birthDate: BirthDate.Create(value: UserTestClock.Today.AddYears(-30), today: UserTestClock.Today).Value,
+            birthDate: BirthDate.Create(UserTestDates.BirthDate).Value,
             avatar: Avatar.Create("https://example.com/avatar.png").Value);
         var secondUser = User.Create(
             role: UserRole.User,
             name: UserName.Create("John Doe").Value,
             email: Email.Create("same@example.com").Value,
             phone: PhoneNumber.Create("+12345678902").Value,
-            birthDate: BirthDate.Create(value: UserTestClock.Today.AddYears(-30), today: UserTestClock.Today).Value,
+            birthDate: BirthDate.Create(UserTestDates.BirthDate).Value,
             avatar: Avatar.Create("https://example.com/avatar.png").Value);
         await AddUserAsync(firstUser, cancellationToken);
 
