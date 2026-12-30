@@ -4,24 +4,19 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" PrivateAssets="all" />
-        <PackageReference Include="Microsoft.CodeAnalysis.Workspaces.MSBuild" PrivateAssets="all" />
         <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
         <PackageReference Include="Microsoft.Testing.Extensions.TrxReport" />
-        <PackageReference Include="PANiXiDA.Core.ArchitectureTests" PrivateAssets="all" ExcludeAssets="build" />
+        <PackageReference Include="PANiXiDA.Core.ArchitectureTests" PrivateAssets="all" />
         <PackageReference Include="PANiXiDA.Core.ArchitectureTests.Application" PrivateAssets="all" />
-        <PackageReference Include="PANiXiDA.Core.ArchitectureTests.DependencyInjection" PrivateAssets="all" ExcludeAssets="build" />
-        <PackageReference Include="PANiXiDA.Core.ArchitectureTests.Domain" PrivateAssets="all" ExcludeAssets="build" />
-        <PackageReference Include="PANiXiDA.Core.ArchitectureTests.EntityFrameworkCore" PrivateAssets="all" ExcludeAssets="build" />
-        <PackageReference Include="PANiXiDA.Core.ArchitectureTests.Presentation.Http" PrivateAssets="all" ExcludeAssets="build" />
-        <PackageReference Include="PANiXiDA.Core.ArchitectureTests.TestConventions" PrivateAssets="all" ExcludeAssets="build" />
+        <PackageReference Include="PANiXiDA.Core.ArchitectureTests.DependencyInjection" PrivateAssets="all" />
+        <PackageReference Include="PANiXiDA.Core.ArchitectureTests.Domain" PrivateAssets="all" />
+        <PackageReference Include="PANiXiDA.Core.ArchitectureTests.EntityFrameworkCore" PrivateAssets="all" />
+        <PackageReference Include="PANiXiDA.Core.ArchitectureTests.Presentation.Http" PrivateAssets="all" />
+        <PackageReference Include="PANiXiDA.Core.ArchitectureTests.TestConventions" PrivateAssets="all" />
         <PackageReference Include="xunit.v3" />
     </ItemGroup>
 
     <ItemGroup>
         <ProjectReference Include="..\..\src\**\*.csproj" />
-        <Using Include="Xunit" />
-        <AssemblyMetadata Include="TestDirectory" Value="$(MSBuildProjectDirectory)" />
-        <AssemblyMetadata Include="BuildConfiguration" Value="$(Configuration)" />
     </ItemGroup>
 </Project>
