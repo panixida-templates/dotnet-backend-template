@@ -6,7 +6,7 @@ using Organization.Product.Module.Domain.Users.Abstractions;
 using Organization.Product.Module.Domain.Users.Enumerations;
 using Organization.Product.Module.Domain.Users.ValueObjects;
 using Organization.Product.Module.Infrastructure.Persistence.Core;
-using Organization.Product.Testing.Users;
+using Organization.Product.Module.IntegrationTests.Users;
 
 namespace Organization.Product.Module.IntegrationTests.Infrastructure.Persistence.Features
     .Users.Write;

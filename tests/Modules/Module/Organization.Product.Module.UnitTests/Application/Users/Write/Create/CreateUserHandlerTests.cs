@@ -2,7 +2,7 @@ using Organization.Product.Module.Application.Enumerations;
 using Organization.Product.Module.Application.Users.Write.Create;
 using Organization.Product.Module.Domain.Users;
 using Organization.Product.Module.Domain.Users.Abstractions;
-using Organization.Product.Testing.Users;
+using Organization.Product.Module.UnitTests.Users;
 
 using DomainUserRole = Organization.Product.Module.Domain.Users.Enumerations.UserRole;
 
