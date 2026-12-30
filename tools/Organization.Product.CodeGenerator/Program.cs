@@ -1,45 +1,12 @@
-using System.Text.Json;
-using System.Text.Json.Serialization;
+using PANiXiDA.Core.Backend.CodeGenerator;
 
-using Organization.Product.CodeGenerator;
+var files = await BackendCodeGenerator.GenerateAsync(
+    Directory.GetCurrentDirectory(),
+    "tools/Organization.Product.CodeGenerator/appsettings.json");
 
-using Scriban.Syntax;
-
-try
+foreach (var file in files)
 {
-    var options = new JsonSerializerOptions
-    {
-        PropertyNameCaseInsensitive = true,
-        ReadCommentHandling = JsonCommentHandling.Skip,
-        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow
-    };
-    var configurationPath = Path.Combine(AppContext.BaseDirectory, "appsettings.json");
-    await using var configuration = File.OpenRead(configurationPath);
-    var settings = await JsonSerializer.DeserializeAsync<GeneratorSettings>(configuration, options);
-    if (settings?.Jobs is not { Count: > 0 } jobs)
-    {
-        Console.WriteLine("Configure at least one entry in jobs in the generator's appsettings.json.");
-        return 0;
-    }
-
-    var repository = RepositoryLayout.Find(AppContext.BaseDirectory);
-    var files = await CrudGenerator.RunJobsAsync(repository, jobs);
-    foreach (var file in files)
-    {
-        Console.WriteLine($"{file.Action}: {Path.GetRelativePath(repository.Root, file.Path)}");
-    }
-
-    Console.WriteLine($"Processed {files.Count} CRUD files.");
-    if (jobs.Any(job => job.NeedMigrate))
-    {
-        Console.WriteLine("needMigrate is reserved for future use. Run the EF migrator separately.");
-    }
-    return 0;
+    Console.WriteLine($"{file.Action}: {file.Path}");
 }
-catch (Exception exception) when (exception is IOException or UnauthorizedAccessException
-    or InvalidOperationException or ArgumentException or JsonException or System.ComponentModel.Win32Exception
-    or BadImageFormatException or TypeLoadException or ScriptRuntimeException)
-{
-    await Console.Error.WriteLineAsync(exception.Message);
-    return 1;
-}
+
+Console.WriteLine($"Processed {files.Count} CRUD files.");

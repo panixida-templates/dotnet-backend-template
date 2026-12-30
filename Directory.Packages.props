@@ -20,6 +20,7 @@
         <PackageVersion Include="PANiXiDA.Core.ArchitectureTests.EntityFrameworkCore" Version="1.0.12" />
         <PackageVersion Include="PANiXiDA.Core.ArchitectureTests.Presentation.Http" Version="1.0.12" />
         <PackageVersion Include="PANiXiDA.Core.ArchitectureTests.TestConventions" Version="1.0.12" />
+        <PackageVersion Include="PANiXiDA.Core.Backend.CodeGenerator" Version="1.0.2" />
         <PackageVersion Include="PANiXiDA.Core.Domain" Version="5.0.15" />
         <PackageVersion Include="PANiXiDA.Core.Ef.Migrator" Version="1.0.6" />
         <PackageVersion Include="PANiXiDA.Core.Infrastructure.Messaging.Wolverine" Version="7.0.3" />
@@ -32,7 +33,6 @@
         <PackageVersion Include="Riok.Mapperly" Version="5.0.0-next.11" />
         <PackageVersion Include="Roslynator.Analyzers" Version="5.0.0" />
         <PackageVersion Include="Roslynator.Formatting.Analyzers" Version="5.0.0" />
-        <PackageVersion Include="Scriban" Version="7.6.1" />
         <PackageVersion Include="Shouldly" Version="4.3.0" />
         <PackageVersion Include="Testcontainers.PostgreSql" Version="4.15.0" />
         <PackageVersion Include="xunit.v3" Version="4.0.1" />

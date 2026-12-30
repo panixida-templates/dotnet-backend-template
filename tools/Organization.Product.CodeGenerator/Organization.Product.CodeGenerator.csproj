@@ -1,14 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
         <OutputType>Exe</OutputType>
+        <RunWorkingDirectory>$(MSBuildProjectDirectory)/../..</RunWorkingDirectory>
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Scriban" />
-    </ItemGroup>
-
-    <ItemGroup>
-        <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
-        <None Update="Templates\**\*.sbn" CopyToOutputDirectory="PreserveNewest" />
+        <PackageReference Include="PANiXiDA.Core.Backend.CodeGenerator" />
     </ItemGroup>
 </Project>
