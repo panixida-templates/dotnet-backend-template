@@ -1,0 +1,11 @@
+using Organization.Product.Module.Application.Enumerations;
+
+namespace Organization.Product.Module.Presentation.Features.Users.Write.Update;
+
+internal sealed record UpdateUserRequest(
+    UserRole Role,
+    string Name,
+    string Email,
+    string Phone,
+    DateOnly BirthDate,
+    string? Avatar);

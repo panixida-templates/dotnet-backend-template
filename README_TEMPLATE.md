@@ -686,7 +686,7 @@ This repository may use:
 - ASP.NET Core MVC Testing;
 - Testcontainers;
 - Respawn;
-- ArchUnitNET;
+- PANiXiDA.Core.Analyzers and PANiXiDA.Core.ArchitectureTests;
 - Microsoft Testing Platform;
 - code coverage and TRX reports.
 

@@ -46,7 +46,11 @@
         "README.md",
         "PANiXiDA.DotnetTemplate.slnx",
         "*.nupkg",
-        "**/RepositoryExamples/**"
+        "**/Users/**",
+        "**/Persistence/Core/Migrations/**",
+        "**/*.IntegrationTests/Infrastructure/DependencyInjection/ServiceCollectionExtensionsTests.cs",
+        "**/*.IntegrationTests/Infrastructure/Persistence/Core/ModuleWriteDbContextTests.cs",
+        "**/*.FunctionalTests/Host/Configurations/MessagingStartupTests.cs"
       ],
       "rename": {
         "README_TEMPLATE.md": "README.md"

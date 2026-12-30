@@ -43,10 +43,9 @@ template-only files from the final service repository:
 For manual usage, keep `README_TEMPLATE.md` only long enough to rename it to
 `README.md` for the service, then delete the `README_TEMPLATE.md` file.
 
-This repository also contains repository-only examples for template maintainers.
-They live under `RepositoryExamples` folders and are excluded when the service is
-generated through `dotnet new`. If the service is created by cloning or copying
-this repository manually, remove every `RepositoryExamples` folder.
+When copying this repository manually, omit the Users example, its migrations
+and related tests listed in `.template.config/template.json`. The NuGet package
+and `dotnet new` already exclude these files.
 
 ## 1. Choose Target Names
 
@@ -130,7 +129,7 @@ Keep the layer suffixes:
 - `.Presentation`;
 - `.Host`.
 
-Architecture tests discover modules by these suffixes. If you intentionally change them, update `tests/.../ArchitectureDefinition.cs`.
+The Core architecture packages use these suffixes to discover modules.
 
 ## 4. Create The First Real Feature
 
