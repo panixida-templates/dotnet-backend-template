@@ -17,9 +17,11 @@ public sealed class ModuleArchitectureTests
     private static readonly Lazy<TestConventionsSuite> s_tests = new(() =>
         TestConventionsSuite.Discover(TestDirectory));
 
-    public static TheoryData<ArchitectureRule> Rules => new(
-        Enum.GetValues<ArchitectureRule>()
-            .Where(rule => rule != ArchitectureRule.ModuleIsolation || HasMultipleModules));
+    public static TheoryData<ArchitectureRule> Rules =>
+        [
+            .. Enum.GetValues<ArchitectureRule>()
+                .Where(rule => rule != ArchitectureRule.ModuleIsolation || HasMultipleModules)
+        ];
 
     [Theory(DisplayName = "Module should satisfy each applicable architecture rule when built")]
     [MemberData(nameof(Rules))]
