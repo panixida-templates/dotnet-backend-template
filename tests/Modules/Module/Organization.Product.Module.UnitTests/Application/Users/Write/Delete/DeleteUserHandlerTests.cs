@@ -1,6 +1,9 @@
 using Organization.Product.Module.Application.Users.Write.Delete;
 using Organization.Product.Module.Domain.Users;
 using Organization.Product.Module.Domain.Users.Abstractions;
+using Organization.Product.Module.Domain.Users.Enumerations;
+using Organization.Product.Module.Domain.Users.ValueObjects;
+using Organization.Product.Testing.Users;
 
 namespace Organization.Product.Module.UnitTests.Application.Users.Write.Delete;
 
@@ -51,13 +54,13 @@ public sealed class DeleteUserHandlerTests
     public async Task HandleAsync_Should_DeleteUser_When_UserExists()
     {
         var cancellationToken = TestContext.Current.CancellationToken;
-        var user = UserFactory.Create(
-            role: "User",
-            name: "John Doe",
-            email: "john.doe@example.com",
-            phone: "+12345678901",
-            birthDate: DateOnly.FromDateTime(TimeProvider.System.GetUtcNow().UtcDateTime).AddYears(-30),
-            avatar: "https://example.com/avatar.png").Value;
+        var user = User.Create(
+            role: UserRole.User,
+            name: UserName.Create("John Doe").Value,
+            email: Email.Create("john.doe@example.com").Value,
+            phone: PhoneNumber.Create("+12345678901").Value,
+            birthDate: BirthDate.Create(value: UserTestClock.Today.AddYears(-30), today: UserTestClock.Today).Value,
+            avatar: Avatar.Create("https://example.com/avatar.png").Value);
         var usersRepository = Substitute.For<IUsersRepository>();
         usersRepository
             .GetByIdAsync(user.Id, cancellationToken)

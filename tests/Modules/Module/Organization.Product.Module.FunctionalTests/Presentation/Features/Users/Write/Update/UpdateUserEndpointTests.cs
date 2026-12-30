@@ -22,7 +22,7 @@ public sealed class UpdateUserEndpointTests(FunctionalTestFixture fixture) : Fun
                 Name: "John Doe",
                 Email: "old@example.com",
                 Phone: "+12345678901",
-                BirthDate: DateOnly.FromDateTime(TimeProvider.System.GetUtcNow().UtcDateTime).AddYears(-30),
+                BirthDate: new DateOnly(year: 1990, month: 6, day: 15),
                 Avatar: "https://example.com/avatar.png"),
             JsonOptions,
             cancellationToken);
@@ -33,7 +33,7 @@ public sealed class UpdateUserEndpointTests(FunctionalTestFixture fixture) : Fun
             cancellationToken);
         createdUser.ShouldNotBeNull();
 
-        var birthDate = DateOnly.FromDateTime(TimeProvider.System.GetUtcNow().UtcDateTime).AddYears(-40);
+        var birthDate = new DateOnly(year: 1980, month: 6, day: 15);
         var request = new UpdateUserRequest(
             Role: "Moderator",
             Name: "Jane Doe",

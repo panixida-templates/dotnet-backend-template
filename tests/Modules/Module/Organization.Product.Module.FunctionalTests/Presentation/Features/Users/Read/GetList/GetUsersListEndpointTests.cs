@@ -23,7 +23,7 @@ public sealed class GetUsersListEndpointTests(FunctionalTestFixture fixture) : F
                 Name: "Charlie Admin",
                 Email: "charlie@example.com",
                 Phone: "+12345678901",
-                BirthDate: DateOnly.FromDateTime(TimeProvider.System.GetUtcNow().UtcDateTime).AddYears(-30),
+                BirthDate: new DateOnly(year: 1990, month: 6, day: 15),
                 Avatar: "https://example.com/avatar.png"),
             JsonOptions,
             cancellationToken);
@@ -34,7 +34,7 @@ public sealed class GetUsersListEndpointTests(FunctionalTestFixture fixture) : F
                 Name: "Alice Admin",
                 Email: "alice@example.com",
                 Phone: "+12345678902",
-                BirthDate: DateOnly.FromDateTime(TimeProvider.System.GetUtcNow().UtcDateTime).AddYears(-30),
+                BirthDate: new DateOnly(year: 1990, month: 6, day: 15),
                 Avatar: "https://example.com/avatar.png"),
             JsonOptions,
             cancellationToken);
@@ -45,7 +45,7 @@ public sealed class GetUsersListEndpointTests(FunctionalTestFixture fixture) : F
                 Name: "Bob User",
                 Email: "bob@example.com",
                 Phone: "+12345678903",
-                BirthDate: DateOnly.FromDateTime(TimeProvider.System.GetUtcNow().UtcDateTime).AddYears(-30),
+                BirthDate: new DateOnly(year: 1990, month: 6, day: 15),
                 Avatar: "https://example.com/avatar.png"),
             JsonOptions,
             cancellationToken);

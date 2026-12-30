@@ -14,7 +14,7 @@ public sealed class GetUserDetailsEndpointTests(FunctionalTestFixture fixture) :
     public async Task GetUserById_Should_ReturnDetails_When_UserExists()
     {
         var cancellationToken = TestContext.Current.CancellationToken;
-        var birthDate = DateOnly.FromDateTime(TimeProvider.System.GetUtcNow().UtcDateTime).AddYears(-35);
+        var birthDate = new DateOnly(year: 1985, month: 6, day: 15);
         var createResponse = await Client.PostAsJsonAsync(
             UsersPath,
             new CreateUserRequest(

@@ -1,6 +1,7 @@
 using Organization.Product.Module.Application.Users.Write.Create;
 using Organization.Product.Module.Domain.Users;
 using Organization.Product.Module.Domain.Users.Abstractions;
+using Organization.Product.Testing.Users;
 
 namespace Organization.Product.Module.UnitTests.Application.Users.Write.Create;
 
@@ -15,13 +16,13 @@ public sealed class CreateUserHandlerTests
         usersRepository
             .When(repository => repository.Add(Arg.Any<User>()))
             .Do(call => addedUser = call.Arg<User>());
-        var handler = new CreateUserHandler(usersRepository);
+        var handler = new CreateUserHandler(usersRepository, new UserTestClock());
         var command = new CreateUserCommand(
-            Role: "Admin",
-            Name: "John Doe",
-            Email: "john@example.com",
-            Phone: "+12345678901",
-            BirthDate: DateOnly.FromDateTime(TimeProvider.System.GetUtcNow().UtcDateTime).AddYears(-30),
+            Role: " Admin ",
+            Name: "  John Doe  ",
+            Email: "  JOHN@EXAMPLE.COM  ",
+            Phone: "  +1 (234) 567-8901  ",
+            BirthDate: UserTestClock.Today.AddYears(-30),
             Avatar: "https://example.com/avatar.png");
 
         var result = await handler.HandleAsync(command, cancellationToken);
@@ -31,6 +32,8 @@ public sealed class CreateUserHandlerTests
         addedUser.ShouldNotBeNull();
         addedUser.Id.Value.ShouldBe(result.Value);
         addedUser.Role.Name.ShouldBe("Admin");
+        addedUser.Name.Value.ShouldBe("John Doe");
+        addedUser.Phone.Value.ShouldBe("+12345678901");
         addedUser.Email.Value.ShouldBe("john@example.com");
         usersRepository.Received(1).Add(Arg.Any<User>());
     }
@@ -40,19 +43,25 @@ public sealed class CreateUserHandlerTests
     {
         var cancellationToken = TestContext.Current.CancellationToken;
         var usersRepository = Substitute.For<IUsersRepository>();
-        var handler = new CreateUserHandler(usersRepository);
+        var handler = new CreateUserHandler(usersRepository, new UserTestClock());
         var command = new CreateUserCommand(
             Role: "",
             Name: "",
-            Email: "invalid-email",
-            Phone: "123",
-            BirthDate: DateOnly.FromDateTime(TimeProvider.System.GetUtcNow().UtcDateTime).AddYears(-17),
+            Email: "",
+            Phone: "",
+            BirthDate: UserTestClock.Today.AddYears(-18).AddDays(1),
             Avatar: new string('a', 2049));
 
         var result = await handler.HandleAsync(command, cancellationToken);
 
         result.IsFailure.ShouldBeTrue();
         result.Errors.Count.ShouldBe(6);
+        result.Errors.ShouldContain(error => error.Message == "User role cannot be empty.");
+        result.Errors.ShouldContain(error => error.Message == "User name cannot be empty.");
+        result.Errors.ShouldContain(error => error.Message == "Email cannot be empty.");
+        result.Errors.ShouldContain(error => error.Message == "Phone number cannot be empty.");
+        result.Errors.ShouldContain(error => error.Message == "User must be at least 18 years old.");
+        result.Errors.ShouldContain(error => error.Message == "Avatar cannot be longer than 2048 characters.");
         usersRepository.DidNotReceive()
             .Add(Arg.Any<User>());
     }

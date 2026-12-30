@@ -14,7 +14,7 @@ public sealed class CreateUserEndpointTests(FunctionalTestFixture fixture) : Fun
     public async Task PostUsers_Should_CreateUserAndReturnDetails_When_RequestIsValid()
     {
         var cancellationToken = TestContext.Current.CancellationToken;
-        var birthDate = DateOnly.FromDateTime(TimeProvider.System.GetUtcNow().UtcDateTime).AddYears(-35);
+        var birthDate = new DateOnly(year: 1985, month: 6, day: 15);
         var request = new CreateUserRequest(
             Role: "Admin",
             Name: "John Doe",
@@ -62,7 +62,7 @@ public sealed class CreateUserEndpointTests(FunctionalTestFixture fixture) : Fun
             Name: "",
             Email: "invalid-email",
             Phone: "123",
-            BirthDate: DateOnly.FromDateTime(TimeProvider.System.GetUtcNow().UtcDateTime).AddYears(-17),
+            BirthDate: DateOnly.MaxValue,
             Avatar: new string('a', 501));
 
         var response = await Client.PostAsJsonAsync(

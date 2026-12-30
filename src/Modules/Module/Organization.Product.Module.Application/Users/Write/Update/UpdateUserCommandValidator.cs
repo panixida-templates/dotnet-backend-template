@@ -6,7 +6,7 @@ namespace Organization.Product.Module.Application.Users.Write.Update;
 
 public sealed class UpdateUserCommandValidator : AbstractValidator<UpdateUserCommand>
 {
-    public UpdateUserCommandValidator()
+    public UpdateUserCommandValidator(TimeProvider timeProvider)
     {
         RuleFor(command => command.Id)
             .MustBeValidDomainValue(UserId.Create);
@@ -24,7 +24,9 @@ public sealed class UpdateUserCommandValidator : AbstractValidator<UpdateUserCom
             .MustBeValidDomainValue(PhoneNumber.Create);
 
         RuleFor(command => command.BirthDate)
-            .MustBeValidDomainValue(BirthDate.Create);
+            .MustBeValidDomainValue(value => BirthDate.Create(
+                value: value,
+                today: DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime)));
 
         RuleFor(command => command.Avatar)
             .MustBeValidDomainValue(Avatar.Create);

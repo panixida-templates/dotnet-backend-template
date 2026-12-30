@@ -5,7 +5,11 @@ using Organization.Product.Module.Application.Users.Abstractions;
 using Organization.Product.Module.Application.Users.Common.Filters;
 using Organization.Product.Module.Domain.Users;
 using Organization.Product.Module.Domain.Users.Abstractions;
+using Organization.Product.Module.Domain.Users.ValueObjects;
 using Organization.Product.Module.Infrastructure.Persistence.Core;
+using Organization.Product.Testing.Users;
+
+using DomainUserRole = Organization.Product.Module.Domain.Users.Enumerations.UserRole;
 
 namespace Organization.Product.Module.IntegrationTests.Infrastructure.Persistence.Features
     .Users.Read;
@@ -17,14 +21,14 @@ public sealed class UsersReadRepositoryTests(IntegrationTestFixture fixture)
     public async Task GetByIdAsync_Should_ReturnUserDetails_When_UserExists()
     {
         var cancellationToken = TestContext.Current.CancellationToken;
-        var birthDate = DateOnly.FromDateTime(TimeProvider.System.GetUtcNow().UtcDateTime).AddYears(-35);
-        var user = UserFactory.Create(
-            role: "Admin",
-            name: "John Doe",
-            email: "john@example.com",
-            phone: "+12345678901",
-            birthDate: birthDate,
-            avatar: "https://example.com/avatar.png").Value;
+        var birthDate = UserTestClock.Today.AddYears(-35);
+        var user = User.Create(
+            role: DomainUserRole.Admin,
+            name: UserName.Create("John Doe").Value,
+            email: Email.Create("john@example.com").Value,
+            phone: PhoneNumber.Create("+12345678901").Value,
+            birthDate: BirthDate.Create(value: birthDate, today: UserTestClock.Today).Value,
+            avatar: Avatar.Create("https://example.com/avatar.png").Value);
         await AddUsersAsync([user], cancellationToken);
 
         await using var scope = Fixture.CreateScope();
@@ -45,27 +49,27 @@ public sealed class UsersReadRepositoryTests(IntegrationTestFixture fixture)
     public async Task GetPagedListAsync_Should_FilterAndSortUsers_When_RoleFilterIsProvided()
     {
         var cancellationToken = TestContext.Current.CancellationToken;
-        var firstAdmin = UserFactory.Create(
-            role: "Admin",
-            name: "Charlie Admin",
-            email: "charlie@example.com",
-            phone: "+12345678901",
-            birthDate: DateOnly.FromDateTime(TimeProvider.System.GetUtcNow().UtcDateTime).AddYears(-30),
-            avatar: "https://example.com/avatar.png").Value;
-        var secondAdmin = UserFactory.Create(
-            role: "Admin",
-            name: "Alice Admin",
-            email: "alice@example.com",
-            phone: "+12345678902",
-            birthDate: DateOnly.FromDateTime(TimeProvider.System.GetUtcNow().UtcDateTime).AddYears(-30),
-            avatar: "https://example.com/avatar.png").Value;
-        var regularUser = UserFactory.Create(
-            role: "User",
-            name: "Bob User",
-            email: "bob@example.com",
-            phone: "+12345678903",
-            birthDate: DateOnly.FromDateTime(TimeProvider.System.GetUtcNow().UtcDateTime).AddYears(-30),
-            avatar: "https://example.com/avatar.png").Value;
+        var firstAdmin = User.Create(
+            role: DomainUserRole.Admin,
+            name: UserName.Create("Charlie Admin").Value,
+            email: Email.Create("charlie@example.com").Value,
+            phone: PhoneNumber.Create("+12345678901").Value,
+            birthDate: BirthDate.Create(value: UserTestClock.Today.AddYears(-30), today: UserTestClock.Today).Value,
+            avatar: Avatar.Create("https://example.com/avatar.png").Value);
+        var secondAdmin = User.Create(
+            role: DomainUserRole.Admin,
+            name: UserName.Create("Alice Admin").Value,
+            email: Email.Create("alice@example.com").Value,
+            phone: PhoneNumber.Create("+12345678902").Value,
+            birthDate: BirthDate.Create(value: UserTestClock.Today.AddYears(-30), today: UserTestClock.Today).Value,
+            avatar: Avatar.Create("https://example.com/avatar.png").Value);
+        var regularUser = User.Create(
+            role: DomainUserRole.User,
+            name: UserName.Create("Bob User").Value,
+            email: Email.Create("bob@example.com").Value,
+            phone: PhoneNumber.Create("+12345678903").Value,
+            birthDate: BirthDate.Create(value: UserTestClock.Today.AddYears(-30), today: UserTestClock.Today).Value,
+            avatar: Avatar.Create("https://example.com/avatar.png").Value);
         await AddUsersAsync([firstAdmin, secondAdmin, regularUser], cancellationToken);
 
         await using var scope = Fixture.CreateScope();
@@ -89,27 +93,27 @@ public sealed class UsersReadRepositoryTests(IntegrationTestFixture fixture)
     public async Task GetPagedListAsync_Should_ReturnRequestedPage_When_UsersExist()
     {
         var cancellationToken = TestContext.Current.CancellationToken;
-        var firstUser = UserFactory.Create(
-            role: "User",
-            name: "Alice User",
-            email: "alice@example.com",
-            phone: "+12345678901",
-            birthDate: DateOnly.FromDateTime(TimeProvider.System.GetUtcNow().UtcDateTime).AddYears(-30),
-            avatar: "https://example.com/avatar.png").Value;
-        var secondUser = UserFactory.Create(
-            role: "User",
-            name: "Bob User",
-            email: "bob@example.com",
-            phone: "+12345678902",
-            birthDate: DateOnly.FromDateTime(TimeProvider.System.GetUtcNow().UtcDateTime).AddYears(-30),
-            avatar: "https://example.com/avatar.png").Value;
-        var thirdUser = UserFactory.Create(
-            role: "User",
-            name: "Charlie User",
-            email: "charlie@example.com",
-            phone: "+12345678903",
-            birthDate: DateOnly.FromDateTime(TimeProvider.System.GetUtcNow().UtcDateTime).AddYears(-30),
-            avatar: "https://example.com/avatar.png").Value;
+        var firstUser = User.Create(
+            role: DomainUserRole.User,
+            name: UserName.Create("Alice User").Value,
+            email: Email.Create("alice@example.com").Value,
+            phone: PhoneNumber.Create("+12345678901").Value,
+            birthDate: BirthDate.Create(value: UserTestClock.Today.AddYears(-30), today: UserTestClock.Today).Value,
+            avatar: Avatar.Create("https://example.com/avatar.png").Value);
+        var secondUser = User.Create(
+            role: DomainUserRole.User,
+            name: UserName.Create("Bob User").Value,
+            email: Email.Create("bob@example.com").Value,
+            phone: PhoneNumber.Create("+12345678902").Value,
+            birthDate: BirthDate.Create(value: UserTestClock.Today.AddYears(-30), today: UserTestClock.Today).Value,
+            avatar: Avatar.Create("https://example.com/avatar.png").Value);
+        var thirdUser = User.Create(
+            role: DomainUserRole.User,
+            name: UserName.Create("Charlie User").Value,
+            email: Email.Create("charlie@example.com").Value,
+            phone: PhoneNumber.Create("+12345678903").Value,
+            birthDate: BirthDate.Create(value: UserTestClock.Today.AddYears(-30), today: UserTestClock.Today).Value,
+            avatar: Avatar.Create("https://example.com/avatar.png").Value);
         await AddUsersAsync([firstUser, secondUser, thirdUser], cancellationToken);
 
         await using var scope = Fixture.CreateScope();
@@ -135,13 +139,13 @@ public sealed class UsersReadRepositoryTests(IntegrationTestFixture fixture)
     public async Task ExistsByIdAsync_Should_FindUser_When_TheUserIsPersisted()
     {
         var cancellationToken = TestContext.Current.CancellationToken;
-        var user = UserFactory.Create(
-            role: "User",
-            name: "Jane Doe",
-            email: "jane@example.com",
-            phone: "+12345678901",
-            birthDate: new DateOnly(year: 1990, month: 1, day: 1),
-            avatar: null).Value;
+        var user = User.Create(
+            role: DomainUserRole.User,
+            name: UserName.Create("Jane Doe").Value,
+            email: Email.Create("jane@example.com").Value,
+            phone: PhoneNumber.Create("+12345678901").Value,
+            birthDate: BirthDate.Create(value: UserTestClock.Today.AddYears(-30), today: UserTestClock.Today).Value,
+            avatar: null);
         await AddUsersAsync([user], cancellationToken);
         await using var scope = Fixture.CreateScope();
         var repository = scope.ServiceProvider.GetRequiredService<IUsersReadRepository>();

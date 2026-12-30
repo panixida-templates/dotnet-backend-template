@@ -20,7 +20,7 @@ public sealed class DeleteUserEndpointTests(FunctionalTestFixture fixture) : Fun
                 Name: "John Doe",
                 Email: "delete@example.com",
                 Phone: "+12345678901",
-                BirthDate: DateOnly.FromDateTime(TimeProvider.System.GetUtcNow().UtcDateTime).AddYears(-30),
+                BirthDate: new DateOnly(year: 1990, month: 6, day: 15),
                 Avatar: "https://example.com/avatar.png"),
             JsonOptions,
             cancellationToken);
