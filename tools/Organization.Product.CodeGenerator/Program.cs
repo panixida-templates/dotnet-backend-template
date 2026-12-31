@@ -1,5 +1,10 @@
+using Microsoft.Extensions.Configuration;
+
 using PANiXiDA.Core.Backend.CodeGenerator;
 
-await BackendCodeGenerator.GenerateAsync(
-    Directory.GetCurrentDirectory(),
-    "tools/Organization.Product.CodeGenerator/appsettings.json");
+var configuration = new ConfigurationBuilder()
+    .SetBasePath(AppContext.BaseDirectory)
+    .AddJsonFile("appsettings.json")
+    .Build();
+
+await BackendCodeGenerator.GenerateAsync(configuration);
