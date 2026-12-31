@@ -136,6 +136,9 @@ The Core architecture packages use these suffixes to discover modules.
 The generated template starts without sample business features or pre-generated migrations.
 Create the first real feature slice only after final names and namespaces are set.
 
+For CRUD, uncomment and adapt the job in `tools/Organization.Product.CodeGenerator/appsettings.json`,
+then run `dotnet run --project tools/Organization.Product.CodeGenerator` from the solution root.
+
 Use this structure for a feature:
 
 ```text
